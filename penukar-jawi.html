@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penukar Rumi → Jawi</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=Scheherazade+New:wght@400;500;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#14201c; --ink-2:#1c2a25; --line:#2c3d36;
+  --paper:#efe4cb; --paper-2:#e6d7b7; --paper-edge:#d8c49a;
+  --rubric:#b23a2b; --brass:#c9a24e; --brass-dim:#8f7433;
+  --cream:#e8dcc4; --muted:#9aa79c;
+}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:radial-gradient(120% 90% at 15% -10%, #1b2a24 0%, var(--ink) 55%);
+  color:var(--cream);min-height:100vh;padding:32px 20px 48px;
+}
+.wrap{max-width:1080px;margin:0 auto}
+
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:30px}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass);font-weight:500}
+.title{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(30px,5vw,46px);line-height:1.02;margin:.28em 0 .32em;color:#f3ead6}
+.title .arrow{color:var(--rubric)}
+.sub{color:var(--muted);max-width:46ch;font-size:14.5px;line-height:1.55}
+.mark{font-family:'Scheherazade New',serif;font-size:clamp(48px,10vw,88px);color:var(--brass);line-height:1;opacity:.9;text-shadow:0 1px 0 rgba(0,0,0,.3);flex-shrink:0}
+
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+@media(max-width:720px){.panels{grid-template-columns:1fr}.head{flex-direction:column}.mark{align-self:flex-end}}
+
+.card{border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+.label{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.label.rubric{color:var(--rubric)}
+.card-actions{display:flex;gap:6px}
+
+.card-input{background:var(--ink-2);border:1px solid var(--line)}
+.input{flex:1;min-height:200px;resize:vertical;border:0;outline:none;background:transparent;color:var(--cream);font-family:'Inter',sans-serif;font-size:17px;line-height:1.6;padding:4px 16px 18px;width:100%}
+.input::placeholder{color:#5f6f67}
+
+.card-output{background:linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);border:1px solid var(--paper-edge);box-shadow:inset 0 0 60px rgba(150,120,70,.18)}
+.card-output .card-head{border-bottom:1px solid rgba(150,120,70,.22)}
+.output{flex:1;min-height:200px;padding:22px 20px;font-family:'Scheherazade New',serif;font-size:clamp(30px,4.4vw,42px);line-height:1.9;color:#2a2116;word-break:break-word}
+.output .placeholder{color:#b6a276}
+
+button{cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;border-radius:8px;transition:all .16s ease}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);font-size:12.5px;padding:5px 11px}
+.ghost:hover{color:var(--cream);border-color:var(--brass-dim)}
+.brass{background:var(--brass);border:1px solid var(--brass);color:#231b09;font-weight:600;font-size:13px;padding:6px 15px}
+.brass:hover{filter:brightness(1.06)}
+.brass:disabled{opacity:.4;cursor:not-allowed}
+
+.breakdown{background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:22px}
+.bd-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.toggle{background:transparent;border:0;color:var(--brass);font-size:13.5px;font-weight:600;padding:0;text-decoration:underline;text-underline-offset:3px}
+.legend{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dot-dict{background:var(--brass)}
+.dot-rule{background:transparent;border:1.5px solid var(--rubric)}
+.warn{color:#d68b6f}
+
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.empty{color:var(--muted);font-size:13px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px 6px;border-radius:10px;min-width:52px;background:#16211c;border:1px solid var(--line)}
+.chip.is-rule{border-color:rgba(178,58,43,.5)}
+.chip-jawi{font-family:'Scheherazade New',serif;font-size:26px;line-height:1.2;color:#f0e6cf}
+.chip-rumi{font-size:11px;color:var(--muted)}
+.chip.is-dict .chip-rumi{color:var(--brass)}
+
+.foot{color:#7d8b82;font-size:12.5px;line-height:1.6;max-width:70ch;border-top:1px solid var(--line);padding-top:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div>
+      <span class="eyebrow">Penukar tulisan</span>
+      <h1 class="title">Rumi <span class="arrow">→</span> Jawi</h1>
+      <p class="sub">Taip dalam Rumi, dapatkan tulisan Jawi serta-merta. Perkataan lazim diambil dari kamus; yang lain ditukar mengikut peraturan.</p>
+    </div>
+    <div class="mark" aria-hidden="true">جاوي</div>
+  </header>
+
+  <main class="panels">
+    <section class="card card-input">
+      <div class="card-head">
+        <span class="label">Rumi</span>
+        <div class="card-actions">
+          <button class="ghost" id="btnSample">Contoh</button>
+          <button class="ghost" id="btnClear">Kosongkan</button>
+        </div>
+      </div>
+      <textarea class="input" id="input" dir="ltr" spellcheck="false" placeholder="Taip ayat di sini…" aria-label="Teks Rumi"></textarea>
+    </section>
+
+    <section class="card card-output">
+      <div class="card-head">
+        <span class="label rubric">Jawi</span>
+        <button class="brass" id="btnCopy">Salin</button>
+      </div>
+      <div class="output" id="output" dir="rtl" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <section class="breakdown">
+    <div class="bd-head">
+      <button class="toggle" id="btnToggle" aria-expanded="true">Sembunyikan padanan perkataan</button>
+      <div class="legend">
+        <span class="dot dot-dict"></span> kamus
+        <span class="dot dot-rule"></span> peraturan
+        <span class="warn" id="warn"></span>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <footer class="foot">
+    Alat ini pembantu, bukan rujukan rasmi. Transliterasi Jawi kadang bergantung pada konteks dan ejaan tetap sesuatu perkataan. Untuk kegunaan rasmi, semak dengan Daftar Kata / portal Jawi rasmi DBP.
+  </footer>
+</div>
+
+<script>
+const CONS = {b:"ب",c:"چ",d:"د",f:"ف",g:"ݢ",h:"ه",j:"ج",l:"ل",m:"م",n:"ن",p:"ڤ",q:"ق",r:"ر",s:"س",t:"ت",v:"ۏ",w:"و",x:"کس",y:"ي",z:"ز"};
+const DIGRAPHS = {ng:"ڠ",ny:"ڽ",sy:"ش",kh:"خ",gh:"غ",th:"ث",dh:"ذ"};
+const isVowel = c => "aeiou".includes(c);
+
+function mapVowel(v, atStart){
+  if(atStart) return {a:"ا",e:"ا",i:"اي",o:"او",u:"او"}[v] || "";
+  if(v==="e") return "";
+  return {a:"ا",i:"ي",u:"و",o:"و"}[v] || "";
+}
+
+function ruleBased(w){
+  const s=w.toLowerCase(), ch=s.split(""), n=ch.length;
+  let out="", i=0;
+  while(i<n){
+    const c=ch[i], two=s.substr(i,2);
+    if(DIGRAPHS[two]){out+=DIGRAPHS[two];i+=2;continue;}
+    if(isVowel(c)){
+      if(c==="a"&&i===n-1&&i>0){
+        // PEJYD: alif 'a' hujung digugurkan hanya jika suku kata akhir bermula dengan kaf/ga
+        const last=out.slice(-1);
+        out+=(last==="ک"||last==="ݢ")?"":"ا";
+      }else{
+        out+=mapVowel(c,i===0);
+      }
+      i+=1;continue;
+    }
+    if(c==="k"){
+      const next=ch[i+1];
+      const coda=(i===n-1)||(next&&!isVowel(next));
+      out+=coda?"ق":"ک";i+=1;continue;
+    }
+    if(CONS[c]){out+=CONS[c];i+=1;continue;}
+    out+=c;i+=1;
+  }
+  return out;
+}
+
+const DICT = {
+  saya:"سايا",aku:"اکو",kamu:"کامو",kami:"کامي",kita:"کيتا",dia:"دي",mereka:"مريک",awak:"اوق",anda:"اندا",beliau:"بلياو",engkau:"اڠکاو",nak:"نق",
+  apa:"اڤا",siapa:"سياڤا",mana:"مانا",bila:"بيلا",kenapa:"کناڤا",mengapa:"مڠاڤا",bagaimana:"باݢايمانا",berapa:"براڤا",
+  ke:"ک",di:"د",dari:"داري",dan:"دان",atau:"اتاو",yang:"يڠ",ini:"اين",itu:"ايت",dengan:"دڠن",untuk:"اونتوق",pada:"ڤدا",kepada:"کڤدا",tetapi:"تتاڤي",kerana:"کرانا",juga:"جوݢ",sudah:"سوده",belum:"بلوم",akan:"اکن",telah:"تله",
+  makan:"ماکن",minum:"مينوم",tidur:"تيدور",pergi:"ڤرݢي",datang:"داتڠ",duduk:"دودوق",jalan:"جالن",lari:"لاري",baca:"باچا",tulis:"توليس",lihat:"ليهت",dengar:"دڠر",cakap:"چاکڤ",buat:"بوات",kerja:"کرجا",belajar:"بلاجر",ambil:"امبيل",beri:"بري",bawa:"باوا",suka:"سوک",mahu:"ماهو",hendak:"هندق",boleh:"بوليه",tolong:"تولوڠ",
+  rumah:"رومه",sekolah:"سکوله",kereta:"کريتا",air:"اءير",nasi:"ناسي",makanan:"ماکنن",orang:"اورڠ",anak:"انق",ibu:"ايبو",bapa:"باڤا",emak:"اماق",ayah:"اياه",kawan:"کاون",guru:"ݢورو",pelajar:"ڤلاجر",buku:"بوکو",meja:"ميجا",kerusi:"کروسي",pintu:"ڤينتو",kedai:"کداي",pasar:"ڤاسر",masjid:"مسجد",bandar:"بندر",kampung:"کمڤوڠ",negara:"نݢارا",bahasa:"بهاسا",melayu:"ملايو",islam:"اسلام",allah:"الله",malaysia:"مليسيا",kelantan:"کلنتن",
+  hari:"هاري",malam:"مالم",pagi:"ڤاݢي",petang:"ڤتڠ",siang:"سياڠ",minggu:"ميڠݢو",bulan:"بولن",tahun:"تاهون",masa:"ماسا",sekarang:"سکارڠ",esok:"ايسوق",
+  besar:"بسر",kecil:"کچيل",baik:"باءيق",baru:"بارو",lama:"لاما",panjang:"ڤنجڠ",tinggi:"تيڠݢي",banyak:"باڽق",sedikit:"سديکيت",cepat:"چڤت",panas:"ڤانس",sejuk:"سجوق",cantik:"چانتيق",
+  selamat:"سلامت",terima:"تريما",kasih:"کاسيه",maaf:"ماعف",sila:"سيلا",ya:"يا",tidak:"تيدق",bukan:"بوکن",lemak:"لمق",
+  satu:"ساتو",dua:"دوا",tiga:"تيݢ",empat:"امڤت",lima:"ليما",enam:"انم",tujuh:"توجوه",lapan:"لاڤن",sembilan:"سمبيلن",sepuluh:"سڤولوه"
+};
+
+const PUNCT = {"?":"؟",",":"،",";":"؛"};
+
+function convertToken(tok){
+  const key=tok.toLowerCase();
+  if(DICT[key]) return {jawi:DICT[key],source:"dict"};
+  return {jawi:ruleBased(tok),source:"rule"};
+}
+
+function convertText(text){
+  const parts=[]; const re=/([A-Za-z']+)|(\s+)|([^A-Za-z'\s]+)/g; let m;
+  while((m=re.exec(text))!==null){
+    if(m[1]){const r=convertToken(m[1]);parts.push({type:"word",rumi:m[1],jawi:r.jawi,source:r.source});}
+    else if(m[2]){parts.push({type:"space",jawi:m[2]});}
+    else{parts.push({type:"punct",jawi:m[3].split("").map(c=>PUNCT[c]||c).join("")});}
+  }
+  return parts;
+}
+
+const SAMPLE="Selamat datang ke Malaysia. Saya suka makan nasi lemak.";
+const $input=document.getElementById("input");
+const $output=document.getElementById("output");
+const $chips=document.getElementById("chips");
+const $warn=document.getElementById("warn");
+let showBreakdown=true;
+
+function render(){
+  const parts=convertText($input.value);
+  const jawi=parts.map(p=>p.jawi).join("");
+  $output.innerHTML = jawi.trim() ? escapeHtml(jawi) : '<span class="placeholder">…</span>';
+  const words=parts.filter(p=>p.type==="word");
+  const ruleCount=words.filter(w=>w.source==="rule").length;
+  $warn.textContent = ruleCount>0 ? ("· "+ruleCount+" perkataan ikut peraturan — sila semak") : "";
+  if(showBreakdown){
+    if(words.length===0){$chips.innerHTML='<span class="empty">Belum ada perkataan.</span>';}
+    else{
+      $chips.innerHTML=words.map(w=>
+        '<div class="chip '+(w.source==="dict"?"is-dict":"is-rule")+'">'+
+        '<span class="chip-jawi" dir="rtl">'+escapeHtml(w.jawi)+'</span>'+
+        '<span class="chip-rumi">'+escapeHtml(w.rumi)+'</span></div>'
+      ).join("");
+    }
+    $chips.style.display="flex";
+  } else { $chips.style.display="none"; }
+}
+function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+$input.addEventListener("input",render);
+document.getElementById("btnSample").onclick=()=>{$input.value=SAMPLE;render();};
+document.getElementById("btnClear").onclick=()=>{$input.value="";render();};
+document.getElementById("btnCopy").onclick=function(){
+  const jawi=convertText($input.value).map(p=>p.jawi).join("");
+  if(!jawi.trim())return;
+  navigator.clipboard&&navigator.clipboard.writeText(jawi).then(()=>{
+    this.textContent="Disalin ✓";setTimeout(()=>{this.textContent="Salin";},1600);
+  });
+};
+document.getElementById("btnToggle").onclick=function(){
+  showBreakdown=!showBreakdown;
+  this.textContent=(showBreakdown?"Sembunyikan":"Tunjukkan")+" padanan perkataan";
+  this.setAttribute("aria-expanded",showBreakdown);
+  render();
+};
+
+$input.value=SAMPLE;
+render();
+</script>
+</body>
+</html>
